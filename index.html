@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year 🎆</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+h1 {
+    position: absolute;
+    top: 40%;
+    width: 100%;
+    text-align: center;
+    color: gold;
+    font-size: 2.5rem;
+    text-shadow: 0 0 20px gold;
+    z-index: 10;
+}
+canvas { position: absolute; top: 0; left: 0; }
+</style>
+</head>
+<body>
+
+<h1 id="text"></h1>
+<canvas id="canvas"></canvas>
+
+<!-- Muzik -->
+<audio id="music" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/10/30/audio_4a3c7e4e3c.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+document.getElementById("text").innerText = "🎉 Happy New Year " + new Date().getFullYear() + " 🎉";
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+
+const fireworks = [];
+const particles = [];
+
+class Firework {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = canvas.height;
+        this.targetY = Math.random() * canvas.height / 2;
+        this.radius = 2;
+        this.color = hsl(${Math.random() * 360}, 100%, 50%);
+        this.speed = Math.random() * 3 + 2;
+    }
+    update() {
+        this.y -= this.speed;
+        if (this.y <= this.targetY) {
+            explode(this.x, this.y);
+            return false;
+        }
+        return true;
+    }
+    draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI*2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+    }
+}
+
+function explode(x, y) {
+    for (let i = 0; i < 30; i++) {
+        particles.push({
+            x, y,
+            dx: (Math.random()-0.5)*5,
+            dy: (Math.random()-0.5)*5,
+            life: 60,
+            color: hsl(${Math.random()*360}, 100%, 50%)
+        });
+    }
+}
+
+function animate() {
+    ctx.fillStyle = "rgba(0,0,0,0.2)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    if (Math.random() < 0.05) fireworks.push(new Firework());
+
+    for (let i=fireworks.length-1; i>=0; i--) {
+        if (!fireworks[i].update()) fireworks.splice(i,1);
+        else fireworks[i].draw();
+    }
+
+    for (let i=particles.length-1; i>=0; i--) {
+        const p = particles[i];
+        p.x += p.dx;
+        p.y += p.dy;
+        p.life--;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2, 0, Math.PI*2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        if (p.life <= 0) particles.splice(i,1);
+    }
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+// Autoplay muzik (bila user klik skrin)
+document.body.addEventListener("click", () => {
+    const music = document.getElementById("music");
+    music.play();
+});
+</script>
+
+</body>
+</html>
